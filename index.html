@@ -30,6 +30,10 @@
       --needed: #5fd0a0;
       --wanted: #e8a33d;
       --drifted: #7f8794;
+      --needed-ink: var(--needed);
+      --wanted-ink: var(--wanted);
+      --drifted-ink: var(--drifted);
+      --on-accent: var(--bg);
       --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
       --sans: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
       /* GYST motion tokens */
@@ -41,23 +45,24 @@
       --dur-slow: 450ms;
     }
 
-    /* Light theme is a ledger card, not an inversion: cool paper and ink, with the three
-       buckets darkened to hold their contrast on near-white. Drifted stays grey in both
-       themes — that rule is philosophy, not palette. */
+    /* Light theme keeps the dark theme's neutral slate character and exact bucket colors,
+       pairing vibrant fills/dots with deeper same-hue inks for small text on near-white. */
     [data-theme="light"] {
-      --bg: #f6f7f5;
+      --bg: #f5f5f7;
       --surface: #ffffff;
-      --surface2: #eef0ec;
-      --border: rgba(0, 0, 0, 0.10);
-      --border2: rgba(0, 0, 0, 0.24);
-      --text: #17181a;
-      --muted: #6a7078;
-      --needed: #0f7a52;
-      --wanted: #a4650a;
-      --drifted: #5d646e;
+      --surface2: #ebecef;
+      --border: rgba(0, 0, 0, 0.08);
+      --border2: rgba(0, 0, 0, 0.16);
+      --text: #141416;
+      --muted: #6b6b77;
+      --needed: #5fd0a0;
+      --wanted: #e8a33d;
+      --drifted: #7f8794;
+      --needed-ink: #179b65;
+      --wanted-ink: #b8730e;
+      --drifted-ink: #5e6672;
+      --on-accent: #141416;
     }
-    /* icon-192.png has a dark background — invert it on the light theme */
-    [data-theme="light"] .iconbtn img { filter: invert(1); }
 
     html, body {
       height: 100%;
@@ -102,8 +107,8 @@
         border-color var(--dur-fast) var(--ease-standard);
     }
     .iconbtn:hover { color: var(--text); }
-    .iconbtn img { width: 32px; height: 32px; border-radius: 8px; }
     .iconbtn svg { width: 20px; height: 20px; }
+    #railBtn svg { width: 32px; height: 32px; }
 
     /* ---------- capture body (thread + form) ---------- */
 
@@ -155,14 +160,14 @@
       font-size: 10px; font-weight: 500; letter-spacing: .16em;
       color: var(--muted); margin-bottom: 2px;
     }
-    #rangeLabel.adjusted #rangeLabelDate::after { content: " · ADJUSTED"; color: var(--wanted); }
+    #rangeLabel.adjusted #rangeLabelDate::after { content: " · ADJUSTED"; color: var(--wanted-ink); }
 
     #sub {
       font-family: var(--mono);
       font-size: 11px; letter-spacing: .06em;
       color: var(--muted); min-height: 15px; text-align: center; margin-bottom: 6px;
     }
-    #sub.warn { color: var(--wanted); }
+    #sub.warn { color: var(--wanted-ink); }
 
     /* ---------- buckets ---------- */
 
@@ -176,8 +181,9 @@
       border-radius: 14px; color: var(--text);
       font-family: var(--sans); font-size: 19px; font-weight: 500;
       text-align: left; cursor: pointer;
-      transition: border-color .12s, background .12s;
+      transition: border-color .12s, background .12s, transform var(--dur-fast) var(--ease-settle);
     }
+    .bucket:active { transform: scale(.985); }
     .bucket .dot {
       width: 10px; height: 10px; border-radius: 50%;
       background: var(--c); flex: 0 0 auto; transition: box-shadow .12s;
@@ -187,13 +193,13 @@
       font-size: 10.5px; letter-spacing: .03em; color: var(--muted);
       text-align: right; max-width: 48%; line-height: 1.4; transition: color .12s;
     }
-    .bucket[aria-pressed="true"] { background: var(--surface2); border-color: var(--c); }
-    .bucket[aria-pressed="true"] .dot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 22%, transparent); }
-    .bucket[aria-pressed="true"] .why { color: var(--c); }
+    .bucket[aria-pressed="true"] { background: var(--surface2); border-color: color-mix(in srgb, var(--c) 72%, var(--ci)); }
+    .bucket[aria-pressed="true"] .dot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 24%, transparent); }
+    .bucket[aria-pressed="true"] .why { color: var(--ci); }
 
-    #bNeeded  { --c: var(--needed); }
-    #bWanted  { --c: var(--wanted); }
-    #bDrifted { --c: var(--drifted); }
+    #bNeeded  { --c: var(--needed); --ci: var(--needed-ink); }
+    #bWanted  { --c: var(--wanted); --ci: var(--wanted-ink); }
+    #bDrifted { --c: var(--drifted); --ci: var(--drifted-ink); }
 
     /* ---------- suggestions ---------- */
 
@@ -224,8 +230,8 @@
     .chip:active { transform: scale(.97); }
     .chip[aria-pressed="true"] {
       color: var(--text);
-      background: color-mix(in srgb, var(--c, var(--text)) 13%, var(--surface2));
-      border-color: var(--c, var(--border2));
+      background: color-mix(in srgb, var(--c, var(--text)) 15%, var(--surface2));
+      border-color: color-mix(in srgb, var(--c, var(--border2)) 72%, var(--ci, var(--border2)));
     }
 
     /* ---------- sentence ---------- */
@@ -254,9 +260,9 @@
     #micBtn:hover { color: var(--text); }
     #micBtn svg { width: 16px; height: 16px; }
     #micBtn.listening {
-      color: var(--needed);
-      background: color-mix(in srgb, var(--needed) 14%, transparent);
-      border-color: color-mix(in srgb, var(--needed) 50%, transparent);
+      color: var(--needed-ink);
+      background: color-mix(in srgb, var(--needed) 16%, transparent);
+      border-color: color-mix(in srgb, var(--needed) 55%, transparent);
       animation: micPulse 1.4s ease-in-out infinite;
     }
     @keyframes micPulse {
@@ -276,9 +282,9 @@
     #dayStartRow .box {
       width: 20px; height: 20px; flex: 0 0 auto;
       border: 1.5px solid var(--border2); border-radius: 6px;
-      display: grid; place-items: center; font-size: 12px; color: var(--bg);
+      display: grid; place-items: center; font-size: 12px; color: var(--on-accent);
     }
-    #dayStartRow[aria-checked="true"] { border-color: var(--needed); }
+    #dayStartRow[aria-checked="true"] { border-color: color-mix(in srgb, var(--needed) 72%, var(--needed-ink)); }
     #dayStartRow[aria-checked="true"] .box { background: var(--needed); border-color: var(--needed); }
     #dayStartRow[aria-checked="true"] .box::after { content: "\2713"; font-weight: 700; }
     #dayStartRow .label { font-size: 14.5px; }
@@ -307,9 +313,9 @@
       transition: opacity var(--dur-fast) var(--ease-settle),
         transform var(--dur-fast) var(--ease-settle);
     }
-    #toast.toast-ok   { background: var(--needed); }
-    #toast.toast-warn { background: var(--wanted); }
-    #toast.toast-err  { background: #e05252; }
+    #toast.toast-ok   { background: var(--needed); color: var(--on-accent); }
+    #toast.toast-warn { background: var(--wanted); color: var(--on-accent); }
+    #toast.toast-err  { background: #e05252; color: #ffffff; }
 
     .sendWrap { position: relative; border-radius: 14px; }
     .sendWrap::after {
@@ -339,8 +345,10 @@
       border: 0; border-radius: 14px;
       background: var(--text); color: var(--bg);
       font-family: var(--sans); font-size: 17px; font-weight: 600;
-      cursor: pointer; transition: opacity var(--dur-fast) var(--ease-standard);
+      cursor: pointer; transition: opacity var(--dur-fast) var(--ease-standard),
+        transform var(--dur-fast) var(--ease-settle);
     }
+    #send:not(:disabled):active { transform: scale(.985); }
     #send:disabled { opacity: .22; cursor: default; }
 
     /* ---------- setup ---------- */
@@ -359,7 +367,7 @@
       font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em;
       color: var(--muted); display: block; margin-bottom: 6px;
     }
-    #setupMsg { font-family: var(--mono); font-size: 11.5px; color: var(--wanted); min-height: 16px; }
+    #setupMsg { font-family: var(--mono); font-size: 11.5px; color: var(--wanted-ink); min-height: 16px; }
     #setupSave {
       min-height: 52px; border: 0; border-radius: 12px;
       background: var(--text); color: var(--bg); font-size: 16px; font-weight: 600; cursor: pointer;
@@ -367,6 +375,7 @@
 
     #scrim {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
       opacity: 0; pointer-events: none;
       transition: opacity var(--dur-med) var(--ease-standard); z-index: 10;
     }
@@ -474,7 +483,7 @@
     .hourRow .line1 { display: flex; align-items: center; gap: 8px; }
     .hourRow .tag {
       font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em;
-      color: var(--c); text-transform: uppercase;
+      color: var(--ci, var(--c)); text-transform: uppercase;
     }
     .hourRow .flag { font-family: var(--mono); font-size: 9px; color: var(--muted); }
     .hourRow .text { font-size: 14px; line-height: 1.45; color: var(--text); margin-top: 2px; word-wrap: break-word; }
@@ -491,7 +500,7 @@
       font-family: var(--mono); font-size: 10px; letter-spacing: .06em; cursor: pointer;
     }
     .editBuckets .eb[aria-pressed="true"] { color: var(--ec); border-color: var(--ec); background: var(--surface2); }
-    .eb.n { --ec: var(--needed); } .eb.w { --ec: var(--wanted); } .eb.d { --ec: var(--drifted); }
+    .eb.n { --ec: var(--needed-ink); } .eb.w { --ec: var(--wanted-ink); } .eb.d { --ec: var(--drifted-ink); }
     .editor textarea {
       width: 100%; min-height: 62px; resize: none; padding: 10px 12px;
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
@@ -503,13 +512,13 @@
       font-family: var(--mono); font-size: 10px; letter-spacing: .05em;
       color: var(--muted); cursor: pointer; user-select: none;
     }
-    .editRow .dayTick[aria-checked="true"] { color: var(--needed); }
+    .editRow .dayTick[aria-checked="true"] { color: var(--needed-ink); }
     .editRow .grow { flex: 1 1 auto; }
     .editRow button {
       appearance: none; min-height: 34px; padding: 0 14px; border-radius: 9px;
       font-family: var(--mono); font-size: 11px; letter-spacing: .04em; cursor: pointer; border: 1px solid var(--border);
     }
-    .editRow .del { background: none; color: var(--drifted); border-color: transparent; }
+    .editRow .del { background: none; color: var(--drifted-ink); border-color: transparent; }
     .editRow .save { background: var(--text); color: var(--bg); border: 0; font-weight: 600; }
     .editRow .save:disabled { opacity: .3; }
 
@@ -542,7 +551,7 @@
     .balbar .n { background: var(--needed); } .balbar .w { background: var(--wanted); } .balbar .d { background: var(--drifted); }
     .balLegend { display: flex; gap: 12px; font-family: var(--mono); font-size: 9.5px; color: var(--muted); margin-top: 5px; }
     .balLegend b { font-weight: 600; }
-    .balLegend .ln { color: var(--needed); } .balLegend .lw { color: var(--wanted); } .balLegend .ld { color: var(--drifted); }
+    .balLegend .ln { color: var(--needed-ink); } .balLegend .lw { color: var(--wanted-ink); } .balLegend .ld { color: var(--drifted-ink); }
     .dayEntries { margin-top: 8px; display: none; }
     .dayCard.open .dayEntries { display: block; }
     .weekLine { display: flex; gap: 9px; padding: 3px 2px; align-items: baseline; }
@@ -587,7 +596,11 @@
       <span class="brand">LIFELOG</span>
       <div class="headerActions">
         <button class="iconbtn" id="railBtn" type="button" aria-label="today's log">
-          <img src="./icon-192.png" alt="">
+          <svg viewBox="0 0 192 192" aria-hidden="true">
+            <rect x="53" y="53" width="86" height="14" rx="7" fill="var(--needed)"/>
+            <rect x="53" y="89" width="62" height="14" rx="7" fill="var(--wanted)"/>
+            <rect x="53" y="125" width="39" height="14" rx="7" fill="var(--drifted)"/>
+          </svg>
         </button>
         <button class="iconbtn" id="menuBtn" type="button" aria-label="menu">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -622,7 +635,7 @@
 
         <div class="sentenceWrap" id="sentenceWrap">
           <textarea id="sentence" rows="3" placeholder="what was this hour about?"
-            autocapitalize="sentences" spellcheck="true"></textarea>
+            autocapitalize="sentences" spellcheck="true" enterkeyhint="send"></textarea>
           <button id="micBtn" class="hide" type="button" aria-label="voice typing" aria-pressed="false">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <rect x="7" y="2.5" width="6" height="10" rx="3"/>
@@ -669,7 +682,7 @@
     <div class="menuHead">
       <div class="menuBrand">
         <span>LIFELOG</span>
-        <span class="menuVer">v9</span>
+        <span class="menuVer">v10</span>
       </div>
       <button class="close" id="menuClose" type="button" aria-label="close">&times;</button>
     </div>
@@ -958,17 +971,14 @@
       return chain.then(function () { localStorage.removeItem(LS.queue); });
     }
 
-    /** Seed IndexedDB from server on first load (when DB is empty). */
-    function seedFromServer() {
-      return dbAll().then(function (all) {
-        if (all.length) return; // already populated
-        return apiGet('action=week&days=14')
-          .catch(function () { return { ok: false }; })
-          .then(function (res) {
-            if (!res || !res.ok || !Array.isArray(res.entries)) return;
-            return dbMergeServerEntries(res.entries);
-          });
-      });
+    /** Seed IndexedDB from server for the last N days. */
+    function seedFromServer(days) {
+      return apiGet('action=week&days=' + (days || 14))
+        .catch(function () { return { ok: false }; })
+        .then(function (res) {
+          if (!res || !res.ok || !Array.isArray(res.entries)) return;
+          return dbMergeServerEntries(res.entries);
+        });
     }
 
     /* ---------------- theme ---------------- */
@@ -1036,6 +1046,12 @@
     /** Short hour label: "4p", "12a" */
     function hLabel(d) { return h12(d) + (d.getHours() < 12 ? 'a' : 'p'); }
 
+    function isSlotLogged(entries, slotIso) {
+      return (entries || []).some(function (e) { return e._pendingAction !== 'delete' && e.slot === slotIso; });
+    }
+
+    function refreshSub() { if (el('sub').textContent.indexOf('syncing ') !== 0) setSub(); }
+
     /**
      * Render the vertical timeline thread.
      * Reads today's entries from IndexedDB, builds hour labels + tappable line segments.
@@ -1044,6 +1060,8 @@
       dbAll().then(function (all) {
         threadEntries = todaySlice(all);
         paintThread();
+        renderRangeLabel();
+        refreshSub();
       }).catch(function () { el('thread').innerHTML = ''; });
     }
 
@@ -1138,6 +1156,7 @@
       renderRangeLabel();
       paintThread();
       refreshSend();
+      refreshSub();
       el('sentence').focus();
     }
 
@@ -1151,7 +1170,7 @@
       if (start.getTime() === end.getTime()) {
         // single hour
         el('rangeLabelRange').textContent = rangeLabel(start);
-        el('send').textContent = 'Log the hour';
+        el('send').textContent = isSlotLogged(threadEntries, isoWithOffset(start)) ? 'Update the hour' : 'Log the hour';
       } else {
         // multi-hour range
         var endBlock = new Date(end.getTime() + HOUR);
@@ -1164,8 +1183,16 @@
 
     function setSub(text, warn) {
       var s = el('sub');
-      s.textContent = text || defaultSub();
-      s.classList.toggle('warn', !!warn);
+      if (text) {
+        s.textContent = text;
+        s.classList.toggle('warn', !!warn);
+        return;
+      }
+      var isSingleUpdate = state.rangeStart && state.rangeEnd &&
+        state.rangeStart.getTime() === state.rangeEnd.getTime() &&
+        isSlotLogged(threadEntries, isoWithOffset(state.rangeStart));
+      s.textContent = isSingleUpdate ? 'already logged · will update' : defaultSub();
+      s.classList.toggle('warn', !!isSingleUpdate);
     }
 
     function defaultSub() {
@@ -1201,14 +1228,14 @@
     }
 
     function startClock() {
-      renderRangeLabel(); renderThread(); setSub();
+      renderRangeLabel(); renderThread(); refreshSub();
       if (clockTimer) clearInterval(clockTimer);
       clockTimer = setInterval(function () {
         // only advance the default selection while the user hasn't chosen one
         if (!state.touched) {
           state.rangeStart = lastClosedBlock();
           state.rangeEnd = state.rangeStart;
-          renderRangeLabel(); renderThread(); setSub();
+          renderRangeLabel(); renderThread(); refreshSub();
         }
       }, 30000);
     }
@@ -1231,7 +1258,7 @@
         var key = normKey(text);
         var item = byKey[key];
         if (!item) {
-          byKey[key] = { key: key, text: text, count: 1, latest: ms };
+          byKey[key] = { text: text, count: 1, latest: ms };
         } else {
           item.count++;
           if (ms >= item.latest) {
@@ -1247,9 +1274,7 @@
       });
 
       var out = [];
-      var seen = {};
       for (var i = 0; i < ranked.length && out.length < max; i++) {
-        seen[ranked[i].key] = true;
         out.push(ranked[i].text);
       }
 
@@ -1258,8 +1283,8 @@
         var fText = String(fb[j] || '').trim();
         if (!fText) continue;
         var fk = normKey(fText);
-        if (!seen[fk]) {
-          seen[fk] = true;
+        if (!byKey[fk]) {
+          byKey[fk] = true;
           out.push(fText);
         }
       }
@@ -1291,7 +1316,10 @@
           return;
         }
         var cv = BUCKET_CLR[bucket];
-        if (cv) box.style.setProperty('--c', 'var(' + cv + ')');
+        if (cv) {
+          box.style.setProperty('--c', 'var(' + cv + ')');
+          box.style.setProperty('--ci', 'var(' + cv + '-ink)');
+        }
         box.innerHTML = list.map(function (s) {
           return '<button class="chip" type="button" aria-pressed="false" data-s="' + esc(s) + '">' + esc(s) + '</button>';
         }).join('');
@@ -1304,17 +1332,7 @@
       });
     }
 
-    function refreshSuggestionsCache() {
-      return apiGet('action=week&days=7')
-        .catch(function () { return { ok: false }; })
-        .then(function (res) {
-          if (!res || !res.ok || !Array.isArray(res.entries)) return;
-          return dbMergeServerEntries(res.entries).then(function () {
-            renderThread();
-            renderSuggestions();
-          });
-        });
-    }
+    function buzz(ms) { if (navigator.vibrate) try { navigator.vibrate(ms || 10); } catch (e) {} }
 
     function mergeTranscript(base, spoken) {
       var b = base == null ? '' : String(base);
@@ -1325,10 +1343,9 @@
     }
 
     var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var mic = { rec: null, active: false, base: '', aborted: false };
+    var mic = { rec: null, base: '' };
 
     function setMicUI(on) {
-      mic.active = on;
       var btn = el('micBtn');
       btn.classList.toggle('listening', on);
       btn.setAttribute('aria-pressed', String(on));
@@ -1336,19 +1353,19 @@
     }
 
     function stopMic(abort) {
-      if (!mic.active || !mic.rec) return;
-      mic.aborted = !!abort;
+      var r = mic.rec;
+      if (!r) return;
+      mic.rec = null;
       setMicUI(false);
-      try { if (abort) mic.rec.abort(); else mic.rec.stop(); } catch (e) {}
+      try { if (abort) r.abort(); else r.stop(); } catch (e) {}
     }
 
     function toggleMic() {
       if (!SpeechRec) return;
-      if (mic.active) { stopMic(false); return; }
+      if (mic.rec) { stopMic(false); return; }
       touchTs();
       var ta = el('sentence');
       mic.base = ta.value;
-      mic.aborted = false;
 
       var rec = new SpeechRec();
       rec.interimResults = true;
@@ -1356,7 +1373,7 @@
       rec.lang = navigator.language || 'en-US';
 
       rec.onresult = function (ev) {
-        if (mic.rec !== rec || mic.aborted) return;
+        if (mic.rec !== rec) return;
         var spoken = Array.prototype.map.call(ev.results, function (r) {
           return r[0].transcript;
         }).join(' ').replace(/\s+/g, ' ');
@@ -1366,8 +1383,8 @@
       };
       rec.onerror = function (ev) {
         if (mic.rec !== rec) return;
+        mic.rec = null;
         setMicUI(false);
-        if (mic.aborted) return;
         if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') showToast('mic permission denied', 'err');
         else if (ev.error === 'network') showToast('voice requires connection', 'warn');
         else if (ev.error !== 'no-speech' && ev.error !== 'aborted') showToast('voice input unavailable', 'warn');
@@ -1376,7 +1393,6 @@
         if (mic.rec !== rec) return;
         mic.rec = null;
         setMicUI(false);
-        mic.aborted = false;
       };
       mic.rec = rec;
       try {
@@ -1415,6 +1431,7 @@
 
     function pickBucket(name) {
       touchTs();
+      buzz(8);
       state.bucket = name;
       BUCKET_IDS.forEach(function (id) { el(id).setAttribute('aria-pressed', String(el(id).dataset.bucket === name)); });
       renderSuggestions();
@@ -1426,6 +1443,7 @@
       if (!text) return;
       stopMic(true);
       touchTs();
+      buzz(8);
       var ta = el('sentence');
       ta.value = text;
       syncSuggestionState();
@@ -1519,6 +1537,7 @@
           localStorage.setItem(LS.last, ts);
           resetForm();
           pulseSendGlow();
+          buzz(14);
           var msg = toWrite.length === 1
             ? (isSingle && bySlot[slots[0]] ? 'updated' : 'logged')
             : 'logged ' + toWrite.length + ' hours';
@@ -1546,11 +1565,16 @@
       el('setup').classList.add('hide');
       el('capture').classList.remove('hide');
       resetForm();
+      var empty = false;
       migrateOldQueue()
-        .then(function () { return seedFromServer(); })
+        .then(function () { return dbAll(); })
+        .then(function (all) { empty = !all.length; return empty ? seedFromServer(14) : null; })
         .then(function () {
+          if (empty) { renderThread(); renderSuggestions(); }
           renderSyncStatus();
-          syncQueue().then(refreshSuggestionsCache);
+          syncQueue().then(function () {
+            if (!empty) seedFromServer(7).then(function () { renderThread(); renderSuggestions(); });
+          });
         });
     }
 
@@ -1701,9 +1725,10 @@
 
     function filledRow(e, t) {
       var c = CLS[e.bucket] || 'd';
+      var cv = c === 'n' ? 'needed' : c === 'w' ? 'wanted' : 'drifted';
       var flag = e.dayStart ? '<span class="flag">&#9670; day start</span>' : '';
       return '<div class="hourRow filled ' + c + '" data-id="' + esc(e.id) + '" style="--c:var(--' +
-        (c === 'n' ? 'needed' : c === 'w' ? 'wanted' : 'drifted') + ')">' +
+        cv + ');--ci:var(--' + cv + '-ink)">' +
         '<div class="time">' + t + '</div>' +
         '<div class="body"><div class="line1"><span class="tag">' + esc(e.bucket) + '</span>' + flag +
         '</div><div class="text">' + esc(e.sentence) + '</div></div></div>';
@@ -1719,6 +1744,7 @@
       touchTs();
       renderRangeLabel();
       paintThread();
+      refreshSub();
       el('sentence').focus();
     }
 
@@ -1920,6 +1946,12 @@
       if (chip) pickSuggestion(chip.dataset.s);
     });
     el('sentence').addEventListener('input', function () { touchTs(); syncSuggestionState(); refreshSend(); });
+    el('sentence').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        send();
+      }
+    });
     if (SpeechRec) {
       el('sentenceWrap').classList.add('has-mic');
       el('micBtn').classList.remove('hide');
@@ -2017,6 +2049,7 @@
       var MIN_X = 50, MAX_Y = 80;
 
       document.addEventListener('touchstart', function (e) {
+        if (e.target.closest('#suggestions')) { tracking = false; return; }
         var t = e.touches[0];
         sx = t.clientX; sy = t.clientY; tracking = true;
       }, { passive: true });

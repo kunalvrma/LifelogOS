@@ -37,7 +37,7 @@ function extract(src, name) {
   throw new Error('unbalanced braces in: ' + name);
 }
 
-var names = ['pad', 'isoWithOffset', 'floorHour', 'h12', 'mer', 'lastClosedBlock', 'rangeLabel', 'segmentDays', 'normKey', 'topSuggestions', 'mergeTranscript'];
+var names = ['pad', 'isoWithOffset', 'floorHour', 'h12', 'mer', 'lastClosedBlock', 'rangeLabel', 'segmentDays', 'normKey', 'topSuggestions', 'mergeTranscript', 'isSlotLogged'];
 var starterMatch = js.match(/var STARTER_SUGGESTIONS\s*=\s*\{[\s\S]*?\};/);
 var starterCode = starterMatch ? starterMatch[0] : 'var STARTER_SUGGESTIONS = {};';
 var combined = 'var HOUR = 3600000;\n' + starterCode + '\n' +
@@ -155,6 +155,12 @@ ck(F.mergeTranscript('', 'dinner at home') === 'dinner at home', 'empty base yie
 ck(F.mergeTranscript('commute,', 'dinner') === 'commute, dinner', 'inserts space when base lacks trailing space');
 ck(F.mergeTranscript('commute, ', 'dinner') === 'commute, dinner', 'does not double-space when base ends in space');
 ck(F.mergeTranscript('commute', '   ') === 'commute', 'empty spoken text preserves base');
+
+/* ---------------------------------------------------------------- */
+group('isSlotLogged  — detects whether single selected hour will update');
+ck(F.isSlotLogged(hist, '2026-12-25T12:00:00+05:30') === true, 'finds live entry in slot');
+ck(F.isSlotLogged(hist, '2026-12-25T10:00:00+05:30') === false, 'ignores locally deleted entry in slot');
+ck(F.isSlotLogged(hist, '2026-12-25T11:00:00+05:30') === false, 'returns false when slot is empty');
 
 console.log('\nHUD: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

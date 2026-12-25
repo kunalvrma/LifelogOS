@@ -110,7 +110,7 @@ derived summary tab and it silently rotted for three months. Don't store derived
 bash tests/run.sh        # from the repo root
 ```
 
-Green means: `backend.test.js` 47/47, `hud.test.js` 26/26, the inline HUD script parses and all
+Green means: `backend.test.js` 47/47, `hud.test.js` 29/29, the inline HUD script parses and all
 `el()` DOM references resolve, and the secrets scan finds no `/exec` URL, token, or UUID in the
 repo. The HUD tests **extract the pure functions straight out of `index.html` by brace-scan**, so
 they cannot drift from the shipped code. There is no browser in CI — offline/manifest behaviour
