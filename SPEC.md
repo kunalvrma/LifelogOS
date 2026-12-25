@@ -196,7 +196,7 @@ cannot silently coerce them back into dates and throw the offset away.
    tap two segments to select a contiguous range for multi-hour logging.
 2. Optional tick: **first entry of the day**.
 3. One tap: **Needed / Wanted / Drifted**.
-4. One sentence.
+4. One sentence (typed, tapped from past-week smart suggestions, or voice-dictated).
 5. Send. (Multi-hour creates one entry per empty slot in the range, same bucket and sentence.)
 
 The block is a default, not a question — most of the time I never touch it. The bucket tap

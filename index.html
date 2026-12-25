@@ -195,17 +195,74 @@
     #bWanted  { --c: var(--wanted); }
     #bDrifted { --c: var(--drifted); }
 
+    /* ---------- suggestions ---------- */
+
+    #suggestions {
+      display: flex; align-items: center; gap: 7px;
+      margin-top: 10px; padding: 2px 4px 2px 0;
+      overflow-x: auto; overflow-y: hidden;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      min-width: 0;
+    }
+    #suggestions::-webkit-scrollbar { display: none; }
+    .chip {
+      appearance: none; flex: 0 0 auto;
+      max-width: 200px; padding: 7px 13px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px;
+      color: color-mix(in srgb, var(--text) 78%, var(--muted));
+      font-family: var(--sans); font-size: 13px; font-weight: 450;
+      line-height: 1.25; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+      cursor: pointer; user-select: none;
+      transition: border-color var(--dur-fast) var(--ease-standard),
+        color var(--dur-fast) var(--ease-standard),
+        background var(--dur-fast) var(--ease-standard),
+        transform var(--dur-fast) var(--ease-settle);
+    }
+    .chip:hover { color: var(--text); border-color: var(--border2); }
+    .chip:active { transform: scale(.97); }
+    .chip[aria-pressed="true"] {
+      color: var(--text);
+      background: color-mix(in srgb, var(--c, var(--text)) 13%, var(--surface2));
+      border-color: var(--c, var(--border2));
+    }
+
     /* ---------- sentence ---------- */
 
+    .sentenceWrap { position: relative; margin-top: 12px; }
     #sentence {
-      width: 100%; min-height: 96px; resize: none;
-      margin-top: 12px; padding: 14px 16px;
+      display: block; width: 100%; min-height: 96px; resize: none;
+      padding: 14px 16px;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; color: var(--text);
       font-family: var(--sans); font-size: 16px; line-height: 1.5;
     }
+    .sentenceWrap.has-mic #sentence { padding-right: 46px; }
     #sentence::placeholder { color: var(--muted); }
     #sentence:focus { outline: none; border-color: var(--border2); }
+
+    #micBtn {
+      appearance: none; position: absolute; right: 10px; bottom: 10px;
+      width: 32px; height: 32px; border: 1px solid transparent; border-radius: 9px;
+      background: transparent; color: var(--muted);
+      display: grid; place-items: center; cursor: pointer;
+      transition: color var(--dur-fast) var(--ease-standard),
+        background var(--dur-fast) var(--ease-standard),
+        border-color var(--dur-fast) var(--ease-standard);
+    }
+    #micBtn:hover { color: var(--text); }
+    #micBtn svg { width: 16px; height: 16px; }
+    #micBtn.listening {
+      color: var(--needed);
+      background: color-mix(in srgb, var(--needed) 14%, transparent);
+      border-color: color-mix(in srgb, var(--needed) 50%, transparent);
+      animation: micPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--needed) 28%, transparent); }
+      50% { box-shadow: 0 0 0 6px transparent; }
+    }
 
     /* ---------- day start ---------- */
 
@@ -253,6 +310,29 @@
     #toast.toast-ok   { background: var(--needed); }
     #toast.toast-warn { background: var(--wanted); }
     #toast.toast-err  { background: #e05252; }
+
+    .sendWrap { position: relative; border-radius: 14px; }
+    .sendWrap::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit;
+      pointer-events: none; opacity: 0;
+    }
+    .sendWrap.glow::after { animation: sendGlow var(--dur-slow) var(--ease-settle) forwards; }
+    @keyframes sendGlow {
+      0% {
+        opacity: .95; transform: scale(1);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--needed) 70%, transparent),
+                    0 0 16px 2px color-mix(in srgb, var(--needed) 50%, transparent);
+      }
+      40% {
+        opacity: .75;
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--needed) 28%, transparent),
+                    0 0 28px 8px color-mix(in srgb, var(--needed) 30%, transparent);
+      }
+      100% {
+        opacity: 0; transform: scale(1.03, 1.16);
+        box-shadow: 0 0 0 18px transparent, 0 0 42px 14px transparent;
+      }
+    }
 
     #send {
       appearance: none; width: 100%; min-height: 60px;
@@ -471,7 +551,9 @@
     .weekLine .dot.n { background: var(--needed); } .weekLine .dot.w { background: var(--wanted); } .weekLine .dot.d { background: var(--drifted); }
     .weekLine .wtext { flex: 1 1 auto; font-size: 13.5px; line-height: 1.4; color: var(--text); word-wrap: break-word; }
 
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 
@@ -536,8 +618,20 @@
           </button>
         </div>
 
-        <textarea id="sentence" rows="3" placeholder="what was this hour about?"
-          autocapitalize="sentences" spellcheck="true"></textarea>
+        <div id="suggestions" class="hide" role="group" aria-label="suggestions"></div>
+
+        <div class="sentenceWrap" id="sentenceWrap">
+          <textarea id="sentence" rows="3" placeholder="what was this hour about?"
+            autocapitalize="sentences" spellcheck="true"></textarea>
+          <button id="micBtn" class="hide" type="button" aria-label="voice typing" aria-pressed="false">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="2.5" width="6" height="10" rx="3"/>
+              <path d="M4.5 10a5.5 5.5 0 0 0 11 0"/>
+              <line x1="10" y1="15.5" x2="10" y2="18"/>
+              <line x1="7" y1="18" x2="13" y2="18"/>
+            </svg>
+          </button>
+        </div>
 
         <div id="dayStartRow" role="checkbox" tabindex="0" aria-checked="false">
           <span class="box"></span>
@@ -546,7 +640,9 @@
         </div>
 
         <div class="spacer"></div>
-        <button id="send" type="button" disabled>Log the hour</button>
+        <div class="sendWrap" id="sendWrap">
+          <button id="send" type="button" disabled>Log the hour</button>
+        </div>
       </div>
     </div>
   </section>
@@ -573,7 +669,7 @@
     <div class="menuHead">
       <div class="menuBrand">
         <span>LIFELOG</span>
-        <span class="menuVer">v8</span>
+        <span class="menuVer">v9</span>
       </div>
       <button class="close" id="menuClose" type="button" aria-label="close">&times;</button>
     </div>
@@ -601,6 +697,11 @@
       lastSync: 'lifelog.lastSync'
     };
     var BUCKET_IDS = ['bNeeded', 'bWanted', 'bDrifted'];
+    var STARTER_SUGGESTIONS = {
+      Needed: ['slept', 'dinner', 'commute to office', 'wokeup, lunch', 'lunch'],
+      Wanted: ['bgmi', 'webseries', 'gyst dev', 'reels', '8 ball pool'],
+      Drifted: ['webseries', 'reels', 'bgmi', 'chai with friends', 'anime']
+    };
     var DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
     var MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     var HOUR = 3600000;
@@ -1112,13 +1213,197 @@
       }, 30000);
     }
 
+    function normKey(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+
+    /** Top N unique sentences for a bucket over the past 7 days, frequency then recency, backfilled with starters. */
+    function topSuggestions(entries, bucket, nowMs, limit, starters) {
+      var max = limit == null ? 5 : limit;
+      var cutoff = (nowMs || Date.now()) - 7 * 24 * HOUR;
+      var byKey = {};
+
+      (entries || []).forEach(function (e) {
+        if (!e || e._pendingAction === 'delete' || e.bucket !== bucket) return;
+        var text = (e.sentence == null ? '' : String(e.sentence)).trim();
+        if (!text) return;
+        var ms = Date.parse(e.slot);
+        if (isNaN(ms) || ms < cutoff) return;
+
+        var key = normKey(text);
+        var item = byKey[key];
+        if (!item) {
+          byKey[key] = { key: key, text: text, count: 1, latest: ms };
+        } else {
+          item.count++;
+          if (ms >= item.latest) {
+            item.latest = ms;
+            item.text = text;
+          }
+        }
+      });
+
+      var ranked = Object.keys(byKey).map(function (k) { return byKey[k]; });
+      ranked.sort(function (a, b) {
+        return (b.count - a.count) || (b.latest - a.latest);
+      });
+
+      var out = [];
+      var seen = {};
+      for (var i = 0; i < ranked.length && out.length < max; i++) {
+        seen[ranked[i].key] = true;
+        out.push(ranked[i].text);
+      }
+
+      var fb = (starters || (typeof STARTER_SUGGESTIONS !== 'undefined' ? STARTER_SUGGESTIONS : {}))[bucket] || [];
+      for (var j = 0; j < fb.length && out.length < max; j++) {
+        var fText = String(fb[j] || '').trim();
+        if (!fText) continue;
+        var fk = normKey(fText);
+        if (!seen[fk]) {
+          seen[fk] = true;
+          out.push(fText);
+        }
+      }
+      return out;
+    }
+
+    function syncSuggestionState() {
+      var cur = normKey(el('sentence').value);
+      Array.prototype.forEach.call(el('suggestions').querySelectorAll('.chip'), function (c) {
+        var match = !!cur && cur === normKey(c.dataset.s);
+        c.setAttribute('aria-pressed', String(match));
+      });
+    }
+
+    function renderSuggestions() {
+      var box = el('suggestions');
+      var bucket = state.bucket;
+      if (!bucket) {
+        box.innerHTML = '';
+        box.classList.add('hide');
+        return;
+      }
+      dbAll().then(function (all) {
+        if (state.bucket !== bucket) return;
+        var list = topSuggestions(all, bucket, Date.now(), 5);
+        if (!list.length) {
+          box.innerHTML = '';
+          box.classList.add('hide');
+          return;
+        }
+        var cv = BUCKET_CLR[bucket];
+        if (cv) box.style.setProperty('--c', 'var(' + cv + ')');
+        box.innerHTML = list.map(function (s) {
+          return '<button class="chip" type="button" aria-pressed="false" data-s="' + esc(s) + '">' + esc(s) + '</button>';
+        }).join('');
+        box.scrollLeft = 0;
+        syncSuggestionState();
+        box.classList.remove('hide');
+      }).catch(function () {
+        box.innerHTML = '';
+        box.classList.add('hide');
+      });
+    }
+
+    function refreshSuggestionsCache() {
+      return apiGet('action=week&days=7')
+        .catch(function () { return { ok: false }; })
+        .then(function (res) {
+          if (!res || !res.ok || !Array.isArray(res.entries)) return;
+          return dbMergeServerEntries(res.entries).then(function () {
+            renderThread();
+            renderSuggestions();
+          });
+        });
+    }
+
+    function mergeTranscript(base, spoken) {
+      var b = base == null ? '' : String(base);
+      var s = (spoken == null ? '' : String(spoken)).trim();
+      if (!s) return b;
+      if (!b.trim()) return s;
+      return /\s$/.test(b) ? b + s : b + ' ' + s;
+    }
+
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var mic = { rec: null, active: false, base: '', aborted: false };
+
+    function setMicUI(on) {
+      mic.active = on;
+      var btn = el('micBtn');
+      btn.classList.toggle('listening', on);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? 'stop voice typing' : 'voice typing');
+    }
+
+    function stopMic(abort) {
+      if (!mic.active || !mic.rec) return;
+      mic.aborted = !!abort;
+      setMicUI(false);
+      try { if (abort) mic.rec.abort(); else mic.rec.stop(); } catch (e) {}
+    }
+
+    function toggleMic() {
+      if (!SpeechRec) return;
+      if (mic.active) { stopMic(false); return; }
+      touchTs();
+      var ta = el('sentence');
+      mic.base = ta.value;
+      mic.aborted = false;
+
+      var rec = new SpeechRec();
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.lang = navigator.language || 'en-US';
+
+      rec.onresult = function (ev) {
+        if (mic.rec !== rec || mic.aborted) return;
+        var spoken = Array.prototype.map.call(ev.results, function (r) {
+          return r[0].transcript;
+        }).join(' ').replace(/\s+/g, ' ');
+        ta.value = mergeTranscript(mic.base, spoken);
+        syncSuggestionState();
+        refreshSend();
+      };
+      rec.onerror = function (ev) {
+        if (mic.rec !== rec) return;
+        setMicUI(false);
+        if (mic.aborted) return;
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') showToast('mic permission denied', 'err');
+        else if (ev.error === 'network') showToast('voice requires connection', 'warn');
+        else if (ev.error !== 'no-speech' && ev.error !== 'aborted') showToast('voice input unavailable', 'warn');
+      };
+      rec.onend = function () {
+        if (mic.rec !== rec) return;
+        mic.rec = null;
+        setMicUI(false);
+        mic.aborted = false;
+      };
+      mic.rec = rec;
+      try {
+        setMicUI(true);
+        rec.start();
+      } catch (e) {
+        mic.rec = null;
+        setMicUI(false);
+      }
+    }
+
+    function pulseSendGlow() {
+      var w = el('sendWrap');
+      w.classList.remove('glow');
+      void w.offsetWidth;
+      w.classList.add('glow');
+    }
+
     function resetForm() {
+      stopMic(true);
       state.bucket = null; state.ts = null; state.dayStart = false; state.touched = false;
       state.rangeStart = lastClosedBlock();
       state.rangeEnd = state.rangeStart;
       el('sentence').value = '';
       el('dayStartRow').setAttribute('aria-checked', 'false');
       BUCKET_IDS.forEach(function (id) { el(id).setAttribute('aria-pressed', 'false'); });
+      renderSuggestions();
       startClock();
       refreshSend();
     }
@@ -1132,8 +1417,21 @@
       touchTs();
       state.bucket = name;
       BUCKET_IDS.forEach(function (id) { el(id).setAttribute('aria-pressed', String(el(id).dataset.bucket === name)); });
+      renderSuggestions();
       refreshSend();
       el('sentence').focus();
+    }
+
+    function pickSuggestion(text) {
+      if (!text) return;
+      stopMic(true);
+      touchTs();
+      var ta = el('sentence');
+      ta.value = text;
+      syncSuggestionState();
+      refreshSend();
+      ta.focus();
+      ta.setSelectionRange(text.length, text.length);
     }
 
     function toggleDayStart() {
@@ -1220,6 +1518,7 @@
           state.sending = false;
           localStorage.setItem(LS.last, ts);
           resetForm();
+          pulseSendGlow();
           var msg = toWrite.length === 1
             ? (isSingle && bySlot[slots[0]] ? 'updated' : 'logged')
             : 'logged ' + toWrite.length + ' hours';
@@ -1235,6 +1534,7 @@
     /* ---------------- setup ---------------- */
 
     function showSetup() {
+      stopMic(true);
       el('setup').classList.remove('hide');
       el('capture').classList.add('hide');
       el('fUrl').value = localStorage.getItem(LS.url) || '';
@@ -1248,7 +1548,10 @@
       resetForm();
       migrateOldQueue()
         .then(function () { return seedFromServer(); })
-        .then(function () { renderSyncStatus(); syncQueue(); });
+        .then(function () {
+          renderSyncStatus();
+          syncQueue().then(refreshSuggestionsCache);
+        });
     }
 
     function saveSetup() {
@@ -1297,6 +1600,7 @@
       el('scrim').classList.remove('open');
       drawer.openEditId = null;
       renderThread(); // refresh thread in case entries were edited/deleted
+      renderSuggestions();
     }
 
     function setView(v) {
@@ -1611,7 +1915,19 @@
     BUCKET_IDS.forEach(function (id) {
       el(id).addEventListener('click', function () { pickBucket(this.dataset.bucket); });
     });
-    el('sentence').addEventListener('input', function () { touchTs(); refreshSend(); });
+    el('suggestions').addEventListener('click', function (ev) {
+      var chip = ev.target.closest('.chip');
+      if (chip) pickSuggestion(chip.dataset.s);
+    });
+    el('sentence').addEventListener('input', function () { touchTs(); syncSuggestionState(); refreshSend(); });
+    if (SpeechRec) {
+      el('sentenceWrap').classList.add('has-mic');
+      el('micBtn').classList.remove('hide');
+      el('micBtn').addEventListener('click', toggleMic);
+    }
+    el('sendWrap').addEventListener('animationend', function () {
+      el('sendWrap').classList.remove('glow');
+    });
     el('dayStartRow').addEventListener('click', toggleDayStart);
     el('dayStartRow').addEventListener('keydown', function (e) {
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleDayStart(); }

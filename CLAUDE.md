@@ -39,7 +39,7 @@ Google Sheets, MacroDroid. Nothing compiles; what you see is what ships.
 |---|---|
 | `SPEC.md` | **Read first.** The philosophy and the *why* behind every decision. The durable brain of the project. |
 | `Code.gs` | Apps Script backend: validate → dedupe → append/update/delete. Pasted into the Apps Script editor; committed here for version control. Holds **no** secrets. |
-| `index.html` | The entire HUD — LIFELOG header with app-icon (opens left Today/Week drawer) and hamburger icon (opens right menu: theme toggle, sync status, reset config), vertical timeline thread for hour selection (single or contiguous multi-hour range), toast feedback system, IndexedDB offline-first data layer with background sync, light/dark theme. One file, inline CSS/JS. |
+| `index.html` | The entire HUD — LIFELOG header with app-icon (opens left Today/Week drawer) and hamburger icon (opens right menu: theme toggle, sync status, reset config), vertical timeline thread for hour selection (single or contiguous multi-hour range), past-week smart suggestion chips per bucket, voice typing mic, emerald send feedback, toast feedback system, IndexedDB offline-first data layer with background sync, light/dark theme. One file, inline CSS/JS. |
 | `manifest.webmanifest` | PWA installability + standalone display. |
 | `sw.js` | Service worker: cache-first shell so the HUD opens instantly and offline. **Network-only** for the `/exec` endpoint — a cached POST response would be catastrophic. |
 | `icon-192.png`, `icon-512.png` | Home-screen icons. |
@@ -110,7 +110,7 @@ derived summary tab and it silently rotted for three months. Don't store derived
 bash tests/run.sh        # from the repo root
 ```
 
-Green means: `backend.test.js` 47/47, `hud.test.js` 17/17, the inline HUD script parses and all
+Green means: `backend.test.js` 47/47, `hud.test.js` 26/26, the inline HUD script parses and all
 `el()` DOM references resolve, and the secrets scan finds no `/exec` URL, token, or UUID in the
 repo. The HUD tests **extract the pure functions straight out of `index.html` by brace-scan**, so
 they cannot drift from the shipped code. There is no browser in CI — offline/manifest behaviour

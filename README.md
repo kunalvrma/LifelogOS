@@ -12,7 +12,7 @@ MacroDroid  ──ping──▶  HUD (this repo, GitHub Pages)  ──POST──
 
 | File | What it is |
 |---|---|
-| `index.html` | the whole HUD — LIFELOG header, centered hour-block stepper, left Today/Week drawer, right hamburger menu (theme, sync, reset), toast feedback, IndexedDB offline-first layer with background sync |
+| `index.html` | the whole HUD — LIFELOG header, vertical timeline thread (single or multi-hour selection), bucket-scoped past-week suggestion chips, voice dictation, left Today/Week drawer, right hamburger menu (theme, sync, reset), toast feedback, IndexedDB offline-first layer with background sync |
 | `Code.gs` | paste into the Apps Script editor bound to your Sheet |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | offline shell and home-screen install |
 | `lifelog-ping.macro.json` | import into MacroDroid |
